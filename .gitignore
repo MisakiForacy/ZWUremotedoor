@@ -12,3 +12,4 @@ screenshot_*.png
 config_secret.h
 /data/
 .claude/
+*.pt
