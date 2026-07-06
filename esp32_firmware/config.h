@@ -24,7 +24,7 @@
 #define DOOR_API_HOST "172.18.1.70"
 #define DOOR_API_PORT 18080
 #define DOOR_API_PATH "/api/mobile/remote-door-open"
-#define JWT_TOKEN "eyJhbGciOiJIUzI1NiJ9.eyJqdGkiOiJ3eDM0ZDg1ZDJkMGFhNTdmOGUiLCJpYXQiOjE3ODI3MjU2MDksInN1YiI6IjIwMjMwMTM5OTAiLCJleHAiOjE3ODUzMTc2MDl9.hdFHslyb32MB_jyweXq7h9FlablM3AuSFzTWTRzuSQ8"
+#define JWT_TOKEN "YOUR_JWT_TOKEN_HERE"
 
 // AES-128-CBC 密钥（和手机 App 一致）
 #define AES_KEY  "abcdef0123456789"

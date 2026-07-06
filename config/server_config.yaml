@@ -13,7 +13,7 @@ door:
   base_url: "http://172.18.1.70:18080/api/mobile"
   # API endpoint is known: remote-door-open (POST)
   api_endpoint: "remote-door-open"
-  jwt_token: "eyJhbGciOiJIUzI1NiJ9.eyJqdGkiOiJ3eDM0ZDg1ZDJkMGFhNTdmOGUiLCJpYXQiOjE3ODI3MjU2MDksInN1YiI6IjIwMjMwMTM5OTAiLCJleHAiOjE3ODUzMTc2MDl9.hdFHslyb32MB_jyweXq7h9FlablM3AuSFzTWTRzuSQ8"
+  jwt_token: "YOUR_JWT_TOKEN_HERE"
   request_timeout_seconds: 5
   retry_count: 1
   debounce_seconds: 3

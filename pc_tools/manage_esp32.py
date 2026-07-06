@@ -22,7 +22,7 @@ ESP32_PORT = 80
 DOOR_API = "http://172.18.1.70:18080/api/mobile"
 AES_KEY = b"abcdef0123456789"
 AES_IV = b"abcdef0123456789"
-JWT = "eyJhbGciOiJIUzI1NiJ9.eyJqdGkiOiJ3eDM0ZDg1ZDJkMGFhNTdmOGUiLCJpYXQiOjE3ODI3MjU2MDksInN1YiI6IjIwMjMwMTM5OTAiLCJleHAiOjE3ODUzMTc2MDl9.hdFHslyb32MB_jyweXq7h9FlablM3AuSFzTWTRzuSQ8"
+JWT = "YOUR_JWT_TOKEN_HERE"
 # ============================================================
 
 
