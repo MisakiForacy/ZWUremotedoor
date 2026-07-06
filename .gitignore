@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+*.pyo
+.pio/
+.vscode/
+*.log
+faces.json
+face_from_phone.jpg
+screenshot_*.png
+*.jpg
+*.tmp
+config_secret.h
+/data/
+.claude/

@@ -1,0 +1,36 @@
+# ============================================================
+# Remote Door Opening System - Server Configuration
+# ============================================================
+
+server:
+  host: "0.0.0.0"
+  port: 8765
+
+auth:
+  secret_key: "change-this-to-a-random-string-2024"
+
+door:
+  base_url: "http://172.18.1.70:18080/api/mobile"
+  # API endpoint is known: remote-door-open (POST)
+  api_endpoint: "remote-door-open"
+  jwt_token: "eyJhbGciOiJIUzI1NiJ9.eyJqdGkiOiJ3eDM0ZDg1ZDJkMGFhNTdmOGUiLCJpYXQiOjE3ODI3MjU2MDksInN1YiI6IjIwMjMwMTM5OTAiLCJleHAiOjE3ODUzMTc2MDl9.hdFHslyb32MB_jyweXq7h9FlablM3AuSFzTWTRzuSQ8"
+  request_timeout_seconds: 5
+  retry_count: 1
+  debounce_seconds: 3
+
+face_recognition:
+  tolerance: 0.5
+  model: "hog"
+  min_face_height_px: 80
+  image_max_width: 800
+  registration_photo_count: 3
+
+storage:
+  faces_file: "faces.json"
+  backup_enabled: true
+  max_faces_per_person: 10
+
+logging:
+  level: "INFO"
+  file: "server.log"
+  max_size_mb: 10

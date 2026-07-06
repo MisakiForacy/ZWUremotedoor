@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Remote Door System - Dashboard</title>
+    <style>
+        :root {
+            --bg: #0f172a;
+            --card-bg: #1e293b;
+            --text: #e2e8f0;
+            --accent: #38bdf8;
+            --success: #4ade80;
+            --danger: #f87171;
+            --warn: #fbbf24;
+            --border: #334155;
+            --muted: #94a3b8;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 2rem;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            margin-bottom: 0.3rem;
+        }
+        .subtitle {
+            color: var(--muted);
+            margin-bottom: 2rem;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.25rem;
+        }
+
+        .card .label {
+            font-size: 0.8rem;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.4rem;
+        }
+        .card .value {
+            font-size: 1.6rem;
+            font-weight: 700;
+        }
+        .card .value.online { color: var(--success); }
+        .card .value.offline { color: var(--danger); }
+
+        .section {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.25rem;
+            margin-bottom: 1rem;
+        }
+        .section h2 {
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            text-align: left;
+            padding: 0.6rem 0.8rem;
+            border-bottom: 1px solid var(--border);
+        }
+        th {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            color: var(--muted);
+            letter-spacing: 0.05em;
+        }
+        tr:last-child td { border-bottom: none; }
+
+        .btn {
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: all 0.15s;
+        }
+        .btn-danger {
+            background: var(--danger);
+            color: #0f172a;
+        }
+        .btn-danger:hover {
+            opacity: 0.85;
+        }
+        .btn-accent {
+            background: var(--accent);
+            color: #0f172a;
+        }
+        .btn-accent:hover {
+            opacity: 0.85;
+        }
+
+        .empty {
+            text-align: center;
+            color: var(--muted);
+            padding: 2rem;
+        }
+
+        .status-dot {
+            display: inline-block;
+            width: 8px; height: 8px;
+            border-radius: 50%;
+            margin-right: 0.4rem;
+        }
+        .status-dot.online { background: var(--success); }
+        .status-dot.offline { background: var(--danger); }
+
+        .log-entry {
+            padding: 0.4rem 0;
+            font-family: 'JetBrains Mono', 'Fira Code', monospace;
+            font-size: 0.82rem;
+            color: var(--muted);
+            border-bottom: 1px solid var(--border);
+        }
+        .log-entry:last-child { border-bottom: none; }
+        .log-entry .ts { color: var(--accent); margin-right: 0.6rem; }
+        .log-entry.success { color: var(--success); }
+        .log-entry.error { color: var(--danger); }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚪 Remote Door System</h1>
+        <p class="subtitle">Dormitory door control dashboard</p>
+
+        <div class="grid">
+            <div class="card">
+                <div class="label">Server Status</div>
+                <div class="value online">● Running</div>
+            </div>
+            <div class="card">
+                <div class="label">Registered Faces</div>
+                <div class="value" id="faceCount">-</div>
+            </div>
+            <div class="card">
+                <div class="label">Connected Phones</div>
+                <div class="value" id="phoneCount">-</div>
+            </div>
+            <div class="card">
+                <div class="label">Door Controller</div>
+                <div class="value" id="doorStatus">-</div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>👤 Registered Faces</h2>
+            <div id="faceList"></div>
+        </div>
+
+        <div class="section">
+            <h2>📋 Recent Events</h2>
+            <div id="eventLog"></div>
+        </div>
+
+        <div class="section">
+            <h2>🔧 Actions</h2>
+            <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+                <button class="btn btn-accent" onclick="discoverEndpoint()">Discover Door API</button>
+                <button class="btn btn-accent" onclick="refreshAll()">🔄 Refresh</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const STATUS_URL = '/api/health';
+        const FACES_URL = '/api/faces';
+        const DISCOVER_URL = '/api/door/discover';
+
+        async function refreshAll() {
+            try {
+                const resp = await fetch(STATUS_URL);
+                const data = await resp.json();
+                document.getElementById('faceCount').textContent = data.registered_faces;
+                document.getElementById('phoneCount').textContent = data.connected_phones;
+                const doorEl = document.getElementById('doorStatus');
+                if (data.door_controller.reachable) {
+                    doorEl.textContent = '● Online';
+                    doorEl.className = 'value online';
+                } else {
+                    doorEl.textContent = '● Offline';
+                    doorEl.className = 'value offline';
+                }
+                addLog('info', `Health check: ${data.registered_faces} faces, ${data.connected_phones} phones`);
+            } catch(e) {
+                addLog('error', 'Failed to fetch status: ' + e.message);
+            }
+            refreshFaces();
+        }
+
+        async function refreshFaces() {
+            try {
+                const resp = await fetch(FACES_URL);
+                const data = await resp.json();
+                const el = document.getElementById('faceList');
+                if (data.faces.length === 0) {
+                    el.innerHTML = '<div class="empty">No faces registered yet.</div>';
+                    return;
+                }
+                let html = '<table><tr><th>Name</th><th>Photos</th><th>Actions</th></tr>';
+                for (const face of data.faces) {
+                    html += `<tr>
+                        <td><strong>${escapeHtml(face.name)}</strong></td>
+                        <td>${face.photo_count}</td>
+                        <td><button class="btn btn-danger" onclick="deleteFace('${escapeHtml(face.name)}')">Delete</button></td>
+                    </tr>`;
+                }
+                html += '</table>';
+                el.innerHTML = html;
+            } catch(e) {
+                addLog('error', 'Failed to fetch faces: ' + e.message);
+            }
+        }
+
+        async function deleteFace(name) {
+            if (!confirm(`Delete face "${name}"? This cannot be undone.`)) return;
+            try {
+                const resp = await fetch(`/api/faces/${encodeURIComponent(name)}`, { method: 'DELETE' });
+                const data = await resp.json();
+                addLog(data.success ? 'success' : 'error', data.message);
+                refreshAll();
+            } catch(e) {
+                addLog('error', 'Failed to delete face: ' + e.message);
+            }
+        }
+
+        async function discoverEndpoint() {
+            addLog('info', 'Starting door API endpoint discovery...');
+            try {
+                const resp = await fetch(DISCOVER_URL, { method: 'POST' });
+                const data = await resp.json();
+                addLog(data.success ? 'success' : 'error', data.message || data.endpoint || 'Discovery failed');
+            } catch(e) {
+                addLog('error', 'Discovery error: ' + e.message);
+            }
+        }
+
+        function addLog(type, msg) {
+            const el = document.getElementById('eventLog');
+            const now = new Date();
+            const ts = now.toLocaleTimeString();
+            const entry = document.createElement('div');
+            entry.className = `log-entry ${type}`;
+            entry.innerHTML = `<span class="ts">${ts}</span>${escapeHtml(msg)}`;
+            el.prepend(entry);
+            // Keep max 50 entries
+            while (el.children.length > 50) {
+                el.removeChild(el.lastChild);
+            }
+        }
+
+        function escapeHtml(s) {
+            const div = document.createElement('div');
+            div.textContent = s;
+            return div.innerHTML;
+        }
+
+        // Initial load
+        refreshAll();
+        // Auto-refresh every 10 seconds
+        setInterval(refreshAll, 10000);
+    </script>
+</body>
+</html>
