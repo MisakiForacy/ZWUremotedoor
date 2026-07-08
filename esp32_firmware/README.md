@@ -63,7 +63,7 @@ JWT token 如果过期，更新 `DOOR_API_HOST`、`JWT_TOKEN` 等。
 HC-SR501          ESP32-CAM
   VCC   ───→   VCC (5V)
   GND   ───→   GND
-  OUT   ───→   GPIO13
+  OUT   ───→   GPIO16
 ```
 
 ## 五、LED 状态

@@ -109,7 +109,7 @@ git clone https://github.com/espressif/esp-who.git
 HC-SR501 (传感器)            ESP32-CAM 底座
       VCC  ────────────────→  5V
       GND  ────────────────→  GND
-      OUT  ────────────────→  IO13
+      OUT  ────────────────→  GPIO16
 ```
 
 > **注意方向！** ESP32-CAM 底座上有引脚标注，对准插。

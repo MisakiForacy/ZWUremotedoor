@@ -65,7 +65,7 @@ static bool wifi_connect() {
 
     if (WiFi.status() == WL_CONNECTED) {
         Serial.printf("\n[WiFi] Connected! IP: %s\n", WiFi.localIP().toString().c_str());
-        digitalWrite(LED_STATUS_PIN, HIGH);  // 蓝灯常亮 = 已连接
+        digitalWrite(STATUS_LED_PIN, LED_ON);  // 红灯常亮 = 已连接
         return true;
     } else {
         Serial.println("\n[WiFi] Failed! Entering setup mode...");
@@ -111,21 +111,24 @@ static bool ir_detected() {
  *   长闪        - 识别失败
  */
 
+// GPIO33 低电平有效: LOW=亮, HIGH=灭
+#define LED_ON   LOW
+#define LED_OFF  HIGH
+
 static void led_blink(int times, int delay_ms) {
     for (int i = 0; i < times; i++) {
-        digitalWrite(LED_STATUS_PIN, HIGH);
+        digitalWrite(STATUS_LED_PIN, LED_ON);
         delay(delay_ms / 2);
-        digitalWrite(LED_STATUS_PIN, LOW);
+        digitalWrite(STATUS_LED_PIN, LED_OFF);
         if (i < times - 1) delay(delay_ms / 2);
     }
 }
 
 static void led_indicate_waiting() {
-    // 每 2 秒慢闪一次
     static unsigned long last = 0;
     if (millis() - last > 2000) {
         last = millis();
-        digitalWrite(LED_STATUS_PIN, !digitalRead(LED_STATUS_PIN));
+        digitalWrite(STATUS_LED_PIN, !digitalRead(STATUS_LED_PIN));
     }
 }
 
@@ -247,10 +250,10 @@ void setup() {
 
     // I/O
     pinMode(IR_SENSOR_PIN, INPUT);
-    pinMode(LED_STATUS_PIN, OUTPUT);
+    pinMode(STATUS_LED_PIN, OUTPUT);
     pinMode(FLASH_LED_PIN, OUTPUT);
     digitalWrite(FLASH_LED_PIN, LOW);
-    digitalWrite(LED_STATUS_PIN, LOW);
+    digitalWrite(STATUS_LED_PIN, LED_OFF);  // 初始灭灯
 
     // 禁用 brownout detector (防供电不足重启)
     WRITE_PERI_REG(RTC_CNTL_BROWN_OUT_REG, 0);

@@ -92,7 +92,7 @@ HC-SR501 (传感器)              ESP32-CAM (摄像头)
   ┌──────────────┐              ┌──────────────┐
   │ VCC  ────────├─────────────→│ 5V           │
   │ GND  ────────├─────────────→│ GND          │
-  │ OUT  ────────├─────────────→│ GPIO13       │
+  │ OUT  ────────├─────────────→│ GPIO16       │
   └──────────────┘              │              │
                                 │ MicroUSB ───→ 手机充电器(5V)
                                 └──────────────┘
@@ -208,7 +208,7 @@ Arduino IDE 中点击 **→ 上传**（箭头按钮）。
 [WiFi] Connected! IP: 192.168.137.42
 [CAM] Initialized (320x240 JPEG)
 [FACE] Engine ready. 0 face(s) enrolled.
-[MAIN] System ready! Waiting for IR trigger on GPIO13...
+[MAIN] System ready! Waiting for IR trigger on GPIO16...
 ```
 
 ### 4. 验证中继连接

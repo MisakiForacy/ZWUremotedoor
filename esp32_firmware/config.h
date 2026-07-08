@@ -1,6 +1,8 @@
 /**
- * config.h - ESP32-S3 门禁摄像头配置文件
- * 修改 WiFi 信息为你宿舍的即可使用
+ * config.h - ESP32-CAM (AI-Thinker) 门禁摄像头配置文件
+ *
+ * 硬件: ESP32-CAM-MB + OV2640/OV3660 + HC-SR501
+ * 改 WiFi 名/密码即可使用
  */
 #ifndef CONFIG_H
 #define CONFIG_H
@@ -8,54 +10,70 @@
 // ============================================================
 // 开门模式
 // ============================================================
-// RELAY_MODE=1: ESP32 → PC中继 → 门禁API (ESP32连PC热点)
-// RELAY_MODE=0: ESP32 直接WiFi调 API (需无认证WiFi)
+// RELAY_MODE=1: ESP32 → 手机中继 → 门禁API (推荐!)
+// RELAY_MODE=0: ESP32 → WiFi直连API (需无认证网络)
 #define RELAY_MODE  1
-#define RELAY_HOST  "192.168.137.1"
+#define RELAY_HOST  "192.168.137.1"          // 手机热点网关 (通常为此IP)
 #define RELAY_PORT  8766
 
-// WiFi 配置
-#define WIFI_SSID     "你的PC热点名"
+// WiFi 配置 (连手机热点)
+#define WIFI_SSID     "你的手机热点名"
 #define WIFI_PASSWORD "热点密码"
 
 // ============================================================
-// 门禁 API 配置
+// 门禁 API 配置 (RELAY_MODE=0 时使用)
 // ============================================================
 #define DOOR_API_HOST "172.18.1.70"
 #define DOOR_API_PORT 18080
-#define DOOR_API_PATH "/api/mobile/remote-door-open"
 #define JWT_TOKEN "YOUR_JWT_TOKEN_HERE"
 
-// AES-128-CBC 密钥（和手机 App 一致）
+// AES-128-CBC 密钥 (和 "掌门灵通" App 一致)
 #define AES_KEY  "abcdef0123456789"
 #define AES_IV   "abcdef0123456789"
 
 // ============================================================
-// 摄像头引脚 (ESP32-S3-EYE 默认)
+// 摄像头引脚 (ESP32-CAM AI-Thinker 标准定义)
+// 来源: Arduino ESP32 开发板包 camera_pins.h
 // ============================================================
-#define CAM_PIN_PWDN  -1
-#define CAM_PIN_RESET -1
-#define CAM_PIN_XCLK  15
-#define CAM_PIN_SIOD   4
-#define CAM_PIN_SIOC   5
-#define CAM_PIN_D7    16
-#define CAM_PIN_D6    17
-#define CAM_PIN_D5    18
-#define CAM_PIN_D4    12
-#define CAM_PIN_D3    10
-#define CAM_PIN_D2     8
-#define CAM_PIN_D1     9
-#define CAM_PIN_D0    11
-#define CAM_PIN_VSYNC  6
-#define CAM_PIN_HREF   7
-#define CAM_PIN_PCLK  13
+#define CAM_PIN_PWDN    32
+#define CAM_PIN_RESET   -1
+#define CAM_PIN_XCLK     0
+#define CAM_PIN_SIOD    26
+#define CAM_PIN_SIOC    27
+#define CAM_PIN_Y9      35   // D7
+#define CAM_PIN_Y8      34   // D6
+#define CAM_PIN_Y7      39   // D5
+#define CAM_PIN_Y6      36   // D4
+#define CAM_PIN_Y5      21   // D3
+#define CAM_PIN_Y4      19   // D2
+#define CAM_PIN_Y3      18   // D1
+#define CAM_PIN_Y2       5   // D0
+#define CAM_PIN_VSYNC   25
+#define CAM_PIN_HREF    23
+#define CAM_PIN_PCLK    22
+
+// 兼容 camera.h 的宏
+#define CAM_PIN_D0  CAM_PIN_Y2
+#define CAM_PIN_D1  CAM_PIN_Y3
+#define CAM_PIN_D2  CAM_PIN_Y4
+#define CAM_PIN_D3  CAM_PIN_Y5
+#define CAM_PIN_D4  CAM_PIN_Y6
+#define CAM_PIN_D5  CAM_PIN_Y7
+#define CAM_PIN_D6  CAM_PIN_Y8
+#define CAM_PIN_D7  CAM_PIN_Y9
 
 // ============================================================
 // 红外传感器 & LED 引脚
 // ============================================================
-#define IR_SENSOR_PIN   1    // HC-SR501 数字输出
-#define LED_STATUS_PIN  48   // 状态指示灯 (ESP32-S3 内置LED)
-#define FLASH_LED_PIN    2   // 补光 LED
+// ESP32-CAM 可用引脚:
+//   GPIO16 - 完全空闲，接 HC-SR501 OUT ✅
+//   GPIO4  - 板载闪光灯 (写 HIGH 点亮)
+//   GPIO33 - 板载红色LED (写 LOW 点亮)
+//   GPIO1/3 - UART串口，不要占用！
+//   GPIO12/13/14/15 - SD卡，不用SD卡时可占用
+#define IR_SENSOR_PIN   16   // HC-SR501 OUT 接这里
+#define FLASH_LED_PIN    4   // 板载白色补光LED (HIGH=亮)
+#define STATUS_LED_PIN  33   // 板载红色状态LED (LOW=亮)
 
 // ============================================================
 // 人脸识别参数
